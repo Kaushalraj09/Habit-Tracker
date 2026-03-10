@@ -1,0 +1,31 @@
+<nav class="bg-indigo-600 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center">
+          <div class="flex-shrink-0 text-white font-bold text-xl flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <a routerLink="/" class="hover:text-indigo-200 transition">HabitTracker</a>
+          </div>
+          <div class="hidden md:block" *ngIf="currentUser$ | async">
+            <div class="ml-10 flex items-baseline space-x-4">
+              <a routerLink="/dashboard" class="text-white hover:bg-indigo-500 px-3 py-2 rounded-md text-sm font-medium transition" routerLinkActive="bg-indigo-700">Dashboard</a>
+            </div>
+          </div>
+        </div>
+        <div class="hidden md:block">
+          <div class="ml-4 flex items-center md:ml-6">
+            <ng-container *ngIf="currentUser$ | async as user; else loggedOut">
+              <span class="text-indigo-100 text-sm mr-4">{{ user.email }}</span>
+              <button (click)="logout()" class="bg-indigo-500 hover:bg-indigo-400 text-white px-3 py-2 rounded-md text-sm font-medium transition shadow-sm">Logout</button>
+            </ng-container>
+            <ng-template #loggedOut>
+              <a routerLink="/login" class="text-white hover:bg-indigo-500 px-3 py-2 rounded-md text-sm font-medium transition mr-2">Login</a>
+              <a routerLink="/signup" class="bg-white text-indigo-600 hover:bg-gray-100 px-3 py-2 rounded-md text-sm font-medium transition shadow-sm">Sign up</a>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>

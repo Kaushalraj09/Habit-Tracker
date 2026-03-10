@@ -1,0 +1,241 @@
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 20px;
+    background: linear-gradient(90deg, #f8fafc 50%, #4f46e5 50%);
+}
+
+.auth-card {
+    width: 900px;
+    max-width: 100%;
+    min-height: 600px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    display: flex;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    overflow: hidden;
+}
+
+/* LEFT SIDE */
+.auth-left {
+    width: 45%;
+    background: var(--primary-gradient);
+    color: white;
+    padding: 60px 40px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.1);
+    z-index: 1;
+}
+
+.left-content {
+    position: relative;
+    z-index: 5;
+}
+
+.left-content h2 {
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.2;
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+}
+
+.left-content .highlight {
+    font-weight: 800;
+}
+
+.left-content p {
+    font-size: 16px;
+    line-height: 1.8;
+    opacity: 0.9;
+    max-width: 280px;
+    letter-spacing: 0.2px;
+}
+
+.rocket-img {
+    /* position: absolute; */
+    right: -20px;
+    bottom: -10px;
+    width: 220px;
+    z-index: 1;
+    /* Behind text */
+    filter: drop-shadow(-10px 10px 20px rgba(0, 0, 0, 0.15));
+    transition: all 0.5s ease;
+}
+
+.rocket-img.flying {
+    animation: launch 2.5s forwards ease-in;
+    pointer-events: none;
+}
+
+@keyframes launch {
+    0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+    }
+
+    10% {
+        transform: translate(-10px, 10px) scale(0.95);
+    }
+
+    100% {
+        transform: translate(300px, -600px) scale(3);
+        opacity: 0;
+    }
+}
+
+/* RIGHT SIDE */
+.auth-right {
+    width: 55%;
+    padding: 60px 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background-color: white;
+}
+
+.title {
+    font-size: 30px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 30px;
+}
+
+.error-msg {
+    background: #ffebe9;
+    color: #d12c20;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon {
+    position: absolute;
+    left: 15px;
+    color: #666;
+    display: flex;
+    align-items: center;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 15px 12px 45px;
+    border: 1px solid #d4d4d4;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--secondary-gradient);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+    box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+}
+
+.auth-links {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 13px;
+    color: #666;
+}
+
+.auth-links a {
+    color: #4a54b3;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.separator {
+    text-align: center;
+    margin: 20px 0;
+    position: relative;
+}
+
+.social-login {
+    display: flex;
+    justify-content: center;
+}
+
+.social-btn {
+    width: 50px;
+    height: 50px;
+    border: 1px solid #d4d4d4;
+    border-radius: 12px;
+    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+}
+
+.social-btn img {
+    width: 24px;
+}
+
+/* RESPONSIVENESS */
+@media (max-width: 768px) {
+    .auth-card {
+        flex-direction: column;
+        height: auto;
+        width: 100%;
+        max-width: 450px;
+    }
+
+    .auth-left {
+        width: 100%;
+        padding: 30px;
+        height: 250px;
+        align-items: center;
+        text-align: center;
+    }
+
+    .left-content p {
+        max-width: 100%;
+    }
+
+    .rocket-img {
+        width: 150px;
+        right: 10px;
+        bottom: 10px;
+    }
+
+    .auth-right {
+        width: 100%;
+        padding: 40px 30px;
+    }
+
+    .title {
+        margin-bottom: 20px;
+        font-size: 24px;
+    }
+}

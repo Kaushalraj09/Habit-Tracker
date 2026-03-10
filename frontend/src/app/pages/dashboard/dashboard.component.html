@@ -1,0 +1,184 @@
+<div class="dashboard-container">
+  <div class="dashboard-layout">
+    <div class="content-card merged-card">
+      <!-- Left Section: Weekly Progress -->
+      <div class="left-section">
+        <div class="header-area">
+          <h1 class="greeting">Hey there, {{ displayName }}</h1>
+          <p class="bedtime">{{ timeUntilBedtime }} till bedtime</p>
+        </div>
+
+        <div class="filters-row">
+          <div class="period-pills">
+            <button (click)="setViewPeriod('week')" class="pill" [class.active]="viewPeriod() === 'week'">Week</button>
+            <button (click)="setViewPeriod('month')" class="pill"
+              [class.active]="viewPeriod() === 'month'">Month</button>
+            <button (click)="setViewPeriod('year')" class="pill" [class.active]="viewPeriod() === 'year'">Year</button>
+            <button (click)="setViewPeriod('all')" class="pill" [class.active]="viewPeriod() === 'all'">All
+              Time</button>
+          </div>
+          <app-habit-create [modalMode]="true" (habitCreated)="onHabitCreated()"></app-habit-create>
+        </div>
+
+        <div class="week-nav">
+          <button (click)="prevWeek()" class="nav-btn" aria-label="Previous week">&lt;</button>
+          <span class="week-label">{{ weekLabel() }}</span>
+          <button (click)="nextWeek()" class="nav-btn" aria-label="Next week">&gt;</button>
+        </div>
+
+        <div class="display-toggle">
+          <button (click)="setDisplayMode('list')" class="toggle-btn" [class.active]="displayMode() === 'list'"
+            aria-label="List view">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd"
+                d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+                clip-rule="evenodd" />
+            </svg>
+          </button>
+          <button (click)="setDisplayMode('grid')" class="toggle-btn" [class.active]="displayMode() === 'grid'"
+            aria-label="Grid view">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path
+                d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="progress-summary">
+          <p class="trend"><span class="trend-up">↑</span> {{ weeklyProgressPercent() }}% achieved this week</p>
+        </div>
+
+        @if (isLoading()) {
+        <div class="loading-spinner">
+          <svg class="animate-spin h-8 w-8 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none"
+            viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+            </path>
+          </svg>
+        </div>
+        } @else if (habits().length === 0) {
+        <div class="empty-state">
+          <p class="text-gray-500">No habits yet. Click "+ Add Habit" to get started.</p>
+        </div>
+        } @else if (displayMode() === 'grid') {
+        <div class="habit-grid">
+          <div class="grid-header">
+            <span class="grid-cell habit-label">Habit</span>
+            @for (d of weekDates(); track d) {
+            <span class="grid-cell day-cell">{{ d | date:'EEE' }}</span>
+            }
+            <span class="grid-cell total-cell">Total</span>
+          </div>
+          @for (habit of weeklyData()?.habits ?? habits(); track habit.id) {
+          <div class="grid-row">
+            <div class="grid-cell habit-cell">
+              <span class="habit-dot" [style.background-color]="getHabitColor(habit)"></span>
+              {{ habit.name }}
+            </div>
+            @for (d of weekDates(); track d) {
+            <div class="grid-cell day-cell">
+              @if (isFutureDate(d)) {
+              <span class="cell-placeholder"></span>
+              } @else {
+              <span class="cell-box pointer-events-auto cursor-pointer"
+                [class.completed]="isCompletedInGrid(habit.id, d)"
+                [style.background-color]="isCompletedInGrid(habit.id, d) ? getHabitColor(habit) : ''"
+                (click)="toggleProgressForDate(habit.id, d)"></span>
+              }
+            </div>
+            }
+            <div class="grid-cell total-cell">
+              @if (weeklyData()) {
+              @let count = weekDates().filter(day => isCompletedInGrid(habit.id, day)).length;
+              {{ count }}/{{ weekDates().length }}
+              }
+            </div>
+          </div>
+          }
+        </div>
+        } @else {
+        <div class="habit-list-view">
+          @for (habit of habits(); track habit.id) {
+          <div class="habit-list-item">
+            <span class="habit-dot" [style.background-color]="getHabitColor(habit)"></span>
+            <span>{{ habit.name }}</span>
+            <span class="streak">🔥 {{ habit.current_streak }} days</span>
+          </div>
+          }
+        </div>
+        }
+      </div>
+
+      <!-- Right Section: Daily Habit List -->
+      <div class="right-section daily-card">
+        <div class="daily-header">
+          <span class="daily-date">{{ selectedDateFormatted() }}</span>
+          <div class="day-nav">
+            <button (click)="prevDay()" class="nav-btn" aria-label="Previous day">&lt;</button>
+            <button (click)="nextDay()" class="nav-btn" aria-label="Next day">&gt;</button>
+          </div>
+        </div>
+
+        <div class="daily-progress">
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" [style.width.%]="dailyProgressPercent()"></div>
+          </div>
+          <p class="progress-text" *ngIf="viewPeriod() === 'week'">{{ dailyProgressPercent() }}% of daily goal achieved
+          </p>
+          <p class="progress-text" *ngIf="viewPeriod() !== 'week'">Overall progress for {{ viewPeriod() }} view</p>
+        </div>
+
+        @if (isLoading()) {
+        <div class="loading-spinner py-8">
+          <svg class="animate-spin h-6 w-6 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none"
+            viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+            </path>
+          </svg>
+        </div>
+        } @else if (dailyHabits().length === 0) {
+        <p class="text-gray-500 text-sm py-4">No habits for today. Add one from the left panel.</p>
+        } @else {
+        <div class="habit-cards">
+          @for (habit of dailyHabits(); track habit.id) {
+          <div class="habit-card" [class.completed]="habit.completed">
+            <div class="habit-card-left" [style.border-left-color]="getHabitColor(habit)"
+              [style.background-color]="habit.completed ? getHabitColor(habit) : ''">
+              <span class="habit-name">{{ habit.name }}</span>
+              @if (habit.completed) {
+              <span class="status completed">✓ Completed</span>
+              <button (click)="toggleCompletion(habit)" class="action-btn undo">Undo</button>
+              } @else {
+              <span class="status pending">Pending</span>
+              <button (click)="toggleCompletion(habit)" class="action-btn complete">Mark Complete</button>
+              }
+            </div>
+            <div class="habit-card-actions">
+              <div class="menu-dropdown" (click)="$event.stopPropagation()">
+                <button class="menu-btn" (click)="toggleHabitMenu(habit.id)" aria-label="Options"
+                  [attr.aria-expanded]="openMenuId() === habit.id">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path
+                      d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+                  </svg>
+                </button>
+                @if (openMenuId() === habit.id) {
+                <div class="dropdown-panel">
+                  <button (click)="editHabit(habit); closeMenu()" class="dropdown-item">Edit</button>
+                  <button (click)="deleteHabit(habit, $event); closeMenu()" class="dropdown-item delete">Delete</button>
+                </div>
+                }
+              </div>
+            </div>
+          </div>
+          }
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
